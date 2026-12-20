@@ -332,6 +332,21 @@ body.hasbg :where(.card,.stat,.mg,.tgw,.sit,.xc){background:rgba(255,255,255,var
 body.hasbg :where(.ddm,.pkm,.ftip){background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 body.hasbg :where(.top,.kvh){display:block;width:fit-content;max-width:100%;padding:10px 18px;border-radius:18px;background:rgba(255,255,255,var(--gl,.55));-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.55)}
 body.hasbg .kvh{width:auto}
+.pkm.clk{width:276px;padding:14px}
+.ckh{display:flex;align-items:center;justify-content:center;gap:4px}.ckh>span{font-size:30px;font-weight:700;color:var(--mut);padding-bottom:3px}
+.ckn{font:inherit;font-size:30px;font-weight:700;letter-spacing:-.02em;border:0;background:var(--soft);color:var(--mut);border-radius:12px;padding:2px 10px;cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color .25s,color .25s,transform .2s}
+.ckn:hover{transform:translateY(-1px)}.ckn.on{background:var(--g);color:#fff;box-shadow:0 8px 16px -8px var(--v)}
+.ckp{display:grid;gap:4px;margin-left:8px}.ckp button{border:0;border-radius:9px;background:var(--soft);color:var(--mut);font:inherit;font-size:12px;font-weight:700;padding:5px 9px;cursor:pointer;transition:background-color .25s,color .25s}.ckp button:hover{color:var(--ink)}.ckp button.on{background:var(--g);color:#fff}
+.ckf{position:relative;width:232px;height:232px;border-radius:50%;background:var(--soft);margin:12px auto 4px;touch-action:none;cursor:pointer;outline:0;user-select:none;-webkit-user-select:none}
+.ckf:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--v) 40%,transparent)}
+.ckf::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--v);z-index:1}
+.ckhand{position:absolute;left:50%;top:50%;width:2px;height:var(--l,88px);margin-left:-1px;margin-top:calc(var(--l,88px) * -1);background:var(--v);transform-origin:50% 100%;transform:rotate(var(--a,0deg));transition:transform .35s cubic-bezier(.22,.61,.36,1),height .35s cubic-bezier(.22,.61,.36,1),margin-top .35s cubic-bezier(.22,.61,.36,1)}
+.ckl.sm{width:28px;height:28px;margin:-14px;font-size:12px}
+.ckhand::before{content:"";position:absolute;top:-17px;left:50%;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--g);box-shadow:0 8px 16px -6px var(--v)}
+.ckf.drag .ckhand{transition:none}
+.ckls{position:absolute;inset:0;pointer-events:none}.ckls.an{animation:ckin .3s cubic-bezier(.22,.61,.36,1)}@keyframes ckin{from{opacity:.2;transform:scale(.88)}}
+.ckl{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;display:grid;place-items:center;font-size:13.5px;font-weight:600;color:var(--ink);z-index:2;transition:color .2s}.ckl.on{color:#fff}
+body.hasbg #app.in{animation:pin2 .4s cubic-bezier(.22,.61,.36,1)}@keyframes pin2{from{transform:translateY(12px)}}
 body.locked .shell,body.locked .toast{display:none}
 body:not(.locked) .lg{display:none}
 .lg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(246,244,252,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -583,9 +598,29 @@ function tdd(e,id){e.stopPropagation();const r=document.getElementById(id),o=r.c
 const dd=(id,val,opts,fn)=>`<div class="dd" id="${id}"><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false" onclick="tdd(event,'${id}')"><span>${esc(val)}</span>${I('chev')}</button><div class="ddm" role="listbox">${opts.map(o=>`<button type="button" role="option" class="${o==val?'on':''}" aria-selected="${o==val}" data-v="${esc(o)}" onclick="ddPick('${id}','${o}','${fn}')">${o}${I('check')}</button>`).join('')}</div></div>`;
 function ddPick(id,v,fn){const r=$('#'+id);r.querySelector('.ddb span').textContent=v;r.querySelectorAll('.ddm button').forEach(b=>{const on=b.dataset.v==v;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);if(on&&b.dataset.c)r.style.setProperty('--fc',b.dataset.c)});closeAll();window[fn](v)}
 function setTP(v){TP=v}
-const tp=(id,val,fn)=>{const [h,m]=val.split(':'),col=(p,n)=>Array.from({length:n},(_,i)=>`<button type="button" data-p="${p}" data-v="${p2(i)}" class="${p2(i)==(p=='h'?h:m)?'on':''}" onclick="pickT('${id}','${p}','${p2(i)}')">${p2(i)}</button>`).join('');
-  return `<div class="pk" id="${id}" data-fn="${fn}"><button type="button" class="ddb" aria-haspopup="dialog" aria-expanded="false" onclick="tdd(event,'${id}')"><span class="pv">${val}</span>${I('clock')}</button><div class="pkm tpm"><div class="tcols"><div><div class="lb c">Hora</div><div class="tcol">${col('h',24)}</div></div><div><div class="lb c">Min</div><div class="tcol">${col('m',60)}</div></div></div><div class="cf"><button type="button" class="lk" onclick="closeAll()">Listo</button></div></div></div>`};
-function pickT(id,p,v){const r=$('#'+id),s=r.querySelector('.pv');let [h,m]=s.textContent.split(':');p=='h'?h=v:m=v;s.textContent=h+':'+m;r.querySelectorAll('[data-p="'+p+'"]').forEach(b=>b.classList.toggle('on',b.dataset.v==v));window[r.dataset.fn](id,h+':'+m)}
+const ck=id=>{const r=$('#'+id),[h,m]=r.dataset.v.split(':').map(Number);return{r,h,m}};
+const tp=(id,val,fn)=>`<div class="pk" id="${id}" data-fn="${fn}" data-v="${val}" data-m="h"><button type="button" class="ddb" aria-haspopup="dialog" aria-expanded="false" onclick="ckOpen(event,'${id}')"><span class="pv">${val}</span>${I('clock')}</button><div class="pkm clk"><div class="ckh"><button type="button" class="ckn on" data-k="h" aria-label="Hora" onclick="ckMode('${id}','h')">${val.slice(0,2)}</button><span>:</span><button type="button" class="ckn" data-k="m" aria-label="Minutos" onclick="ckMode('${id}','m')">${val.slice(3)}</button></div><div class="ckf" tabindex="0" role="slider" aria-label="Reloj de 24 horas: elige la hora y luego los minutos" onpointerdown="ckPtr(event,'${id}')" onpointermove="ckPtr(event,'${id}')" onpointerup="ckUp(event,'${id}')" onkeydown="ckKey(event,'${id}')"></div><div class="cf"><button type="button" class="lk" onclick="closeAll()">Listo</button></div></div></div>`;
+function ckOpen(e,id){const r=$('#'+id);r.dataset.m='h';tdd(e,id);ckDraw(id,true)}
+function ckDraw(id,inst,anim){const {r,h,m}=ck(id),mode=r.dataset.m,f=r.querySelector('.ckf'),tgt=mode=='h'?(h%12)*30:m*6,len=mode=='h'&&h>=12?56:88;
+  r.querySelector('.pv').textContent=r.dataset.v;r.querySelector('[data-k=h]').textContent=p2(h);r.querySelector('[data-k=m]').textContent=p2(m);
+  r.querySelectorAll('.ckn').forEach(b=>b.classList.toggle('on',b.dataset.k==mode));
+  if(!f.querySelector('.ckhand'))f.innerHTML='<div class="ckhand"></div><div class="ckls"></div>';
+  const ls=f.querySelector('.ckls'),hd=f.querySelector('.ckhand'),pos=(deg,rad,v,on,sm)=>{const a=deg*Math.PI/180;return `<span class="ckl ${sm?'sm':''} ${on?'on':''}" style="left:calc(50% + ${(Math.sin(a)*rad).toFixed(1)}px);top:calc(50% - ${(Math.cos(a)*rad).toFixed(1)}px)">${p2(v)}</span>`};
+  let html='';
+  if(mode=='h')for(let i=0;i<12;i++)html+=pos(i*30,88,i,h==i,0)+pos(i*30,56,i+12,h==i+12,1);
+  else for(let i=0;i<12;i++)html+=pos(i*30,88,i*5,m==i*5,0);
+  ls.innerHTML=html;ls.classList.remove('an');if(anim){void ls.offsetWidth;ls.classList.add('an')}
+  const prev=inst?tgt:+(f.dataset.ang||0),ang=prev+((tgt-prev)%360+540)%360-180;f.dataset.ang=ang;
+  if(inst)f.classList.add('drag');hd.style.setProperty('--a',ang+'deg');hd.style.setProperty('--l',len+'px');if(inst){void f.offsetWidth;f.classList.remove('drag')}}
+function ckSet(id,h,m){const r=$('#'+id);r.dataset.v=p2(h)+':'+p2(m);ckDraw(id);window[r.dataset.fn](id,r.dataset.v)}
+function ckPtr(e,id){if(e.type=='pointermove'&&e.buttons!=1)return;const {r,m}=ck(id),f=e.currentTarget;
+  if(e.type=='pointerdown'){f.setPointerCapture(e.pointerId);f.classList.add('drag')}
+  const b=f.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2,deg=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
+  if(r.dataset.m=='h')ckSet(id,(Math.round(deg/30)%12)+(Math.hypot(dx,dy)<72?12:0),m);else ckSet(id,ck(id).h,Math.round(deg/6)%60)}
+function ckUp(e,id){e.currentTarget.classList.remove('drag');const r=$('#'+id);if(r.dataset.m=='h'){r.dataset.m='m';ckDraw(id,false,true)}}
+function ckMode(id,k){$('#'+id).dataset.m=k;ckDraw(id,false,true)}
+function ckKey(e,id){const d=(e.key=='ArrowUp'||e.key=='ArrowRight')?1:(e.key=='ArrowDown'||e.key=='ArrowLeft')?-1:0;if(!d)return;e.preventDefault();const {r,h,m}=ck(id);
+  if(r.dataset.m=='h')ckSet(id,(h+d+24)%24,m);else ckSet(id,h,(m+d+60)%60)}
 function setFT(id,v){F[id.slice(1)]=v;fupd()}
 function setFD(id,v){F.date=v;fupd()}
 const dp=(id,val,fn)=>`<div class="pk" id="${id}" data-v="${val}" data-fn="${fn}"><button type="button" class="ddb" aria-haspopup="dialog" aria-expanded="false" onclick="tdd(event,'${id}')"><span class="pv">${dfmt(val)}</span>${I('cal')}</button><div class="pkm cal">${calHtml(id,val)}</div></div>`;
@@ -887,6 +922,7 @@ const GK=['Reel','Video largo','Short','TikTok','Otro'],GS=['Idea','Escribiendo'
 const words=t=>(t.trim().match(/\S+/g)||[]).length;
 const gmeta=s=>{const w=words(s.hook+' '+s.body);return w+' palabras · ≈ '+(w?Math.max(1,Math.round(w/2.5)):0)+' s hablado'};
 const stc=s=>s=='Listo'||s=='Grabado'?'ok':s=='Escribiendo'?'warn':'';
+const clTag=x=>{const n=x.client||'Propio';return `<span class="tg fmt" style="--fc:${clc(n)}">${esc(n)}</span>`};
 function newS(){const s={id:Date.now(),title:'',kind:'Reel',status:'Idea',client:'',format:'',hook:'',desc:'',body:'',upd:Date.now()};S.scripts.unshift(s);SSEL=s.id;save();render();const t=$('#gt');if(t)t.focus()}
 function selS(id){SSEL=id;render()}
 function setS(f,v){const s=S.scripts.find(z=>z.id==SSEL);s[f]=v;s.upd=Date.now();save();
@@ -894,11 +930,11 @@ function setS(f,v){const s=S.scripts.find(z=>z.id==SSEL);s[f]=v;s.upd=Date.now()
   if(f=='body'||f=='hook')$('#gw').textContent=gmeta(s)}
 function setSK(v){setS('kind',v)}
 function setSS(v){setS('status',v);render()}
-function setSC(v){setS('client',v=='Sin cliente'?'':v)}
+function setSC(v){setS('client',v=='Propio'?'':v)}
 function delS(id){const i=S.scripts.findIndex(z=>z.id==id);lastDel={k:'scripts',v:S.scripts.splice(i,1)[0]};SSEL=null;save();render();toast('Guion eliminado',1)}
 const GKC={'Reel':'#ec4899','Video largo':'#7c3aed','Short':'#f97316','TikTok':'#0ea5e9','Otro':'#64748b'},GSC={'Idea':'#94a3b8','Escribiendo':'#f59e0b','Listo':'#10b981','Grabado':'#7c3aed'},PALC=['#7c3aed','#0ea5e9','#f97316','#14b8a6','#ec4899','#65a30d','#e11d48','#4f46e5'];
-const CLS=()=>['Sin cliente',...S.clients.map(c=>c.name.replace(/['"\\]/g,''))];
-const clc=n=>{const i=S.clients.findIndex(c=>c.name.replace(/['"\\]/g,'')==n);return i<0?'#94a3b8':PALC[i%PALC.length]};
+const CLS=()=>['Propio',...S.clients.map(c=>c.name.replace(/['"\\]/g,''))];
+const clc=n=>{if(!n||n=='Propio')return 'var(--v)';const i=S.clients.findIndex(c=>c.name.replace(/['"\\]/g,'')==n);return i<0?'#94a3b8':PALC[i%PALC.length]};
 const cdd=(id,val,opts,fn,col)=>`<div class="dd cd" id="${id}" style="--fc:${col(val)}"><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false" onclick="tdd(event,'${id}')"><span>${esc(val)}</span>${I('chev')}</button><div class="ddm" role="listbox">${opts.map(o=>`<button type="button" role="option" class="${o==val?'on':''}" aria-selected="${o==val}" data-v="${esc(o)}" data-c="${col(o)}" style="--fc:${col(o)}" onclick="ddPick('${id}','${o}','${fn}')">${esc(o)}${I('check')}</button>`).join('')}</div></div>`;
 function grow(t){if(t.dataset.fix)return;const y=scrollY;t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight)+'px';if(scrollY!=y)scrollTo({top:y,behavior:'instant'})}
 document.addEventListener('input',e=>{if(e.target.tagName=='TEXTAREA')grow(e.target)});
@@ -923,9 +959,9 @@ const GF=[
 const fmtTag=n=>{const f=GF.find(z=>z.n==n);return f?`<span class="tg fmt" style="--fc:${f.c}">${esc(f.n)}</span>`:''};
 function setF(i){const s=S.scripts.find(z=>z.id==SSEL),n=i<0?'':GF[i].n;s.format=s.format==n?'':n;s.upd=Date.now();save();render()}
 function pGuiones(){const s=S.scripts.find(z=>z.id==SSEL);
-  return head('Guiones','Organiza tus ideas para reels y videos.')+`<div class="sc"><div><div style="margin-bottom:12px"><button type="button" class="btn sm" onclick="newS()">${I('plus')}Nuevo guion</button></div><div class="sli">${S.scripts.map(x=>`<button type="button" class="sit ${x.id==SSEL?'on':''}" onclick="selS(${x.id})"><b data-sl="${x.id}">${esc(x.title||'Guion sin título')}</b><div class="stags"><span class="tg ${stc(x.status)}">${x.status}</span><span class="tg">${x.kind}</span>${fmtTag(x.format)}</div><small>${esc(x.hook||'Sin hook todavía')}</small></button>`).join('')||'<div class="empty">Aún no tienes guiones. Crea el primero.</div>'}</div></div>
+  return head('Guiones','Organiza tus ideas para reels y videos.')+`<div class="sc"><div><div style="margin-bottom:12px"><button type="button" class="btn sm" onclick="newS()">${I('plus')}Nuevo guion</button></div><div class="sli">${S.scripts.map(x=>`<button type="button" class="sit ${x.id==SSEL?'on':''}" onclick="selS(${x.id})"><b data-sl="${x.id}">${esc(x.title||'Guion sin título')}</b><div class="stags">${clTag(x)}<span class="tg ${stc(x.status)}">${x.status}</span><span class="tg">${x.kind}</span>${fmtTag(x.format)}</div><small>${esc(x.hook||'Sin hook todavía')}</small></button>`).join('')||'<div class="empty">Aún no tienes guiones. Crea el primero.</div>'}</div></div>
 ${s?`<div class="card sf"><div style="display:flex;gap:10px;align-items:center"><input id="gt" class="ttl" name="title" autocomplete="off" aria-label="Título del guion" placeholder="Título del guion" value="${esc(s.title)}" oninput="setS('title',this.value)"><button type="button" class="ib d" aria-label="Eliminar guion" onclick="delS(${s.id})">${I('trash')}</button></div>
-<div class="form" style="grid-template-columns:repeat(3,1fr)"><div><div class="lb">Tipo</div>${cdd('dk',s.kind,GK,'setSK',c=>GKC[c])}</div><div><div class="lb">Estado</div>${cdd('ds',s.status,GS,'setSS',c=>GSC[c])}</div><div><div class="lb">Cliente</div>${cdd('dc',s.client||'Sin cliente',CLS(),'setSC',clc)}</div></div>
+<div class="form" style="grid-template-columns:repeat(3,1fr)"><div><div class="lb">Tipo</div>${cdd('dk',s.kind,GK,'setSK',c=>GKC[c])}</div><div><div class="lb">Estado</div>${cdd('ds',s.status,GS,'setSS',c=>GSC[c])}</div><div><div class="lb">Cliente</div>${cdd('dc',s.client||'Propio',CLS(),'setSC',clc)}</div></div>
 <div><div class="lb">Formato</div>${fmtField(s)}</div>
 <div><label for="gh">Hook (los primeros segundos)</label><textarea id="gh" name="hook" rows="2" placeholder="La frase que engancha al inicio…" oninput="setS('hook',this.value)">${esc(s.hook)}</textarea></div>
 <div><label for="gd">Descripción</label><textarea id="gd" name="desc" rows="2" placeholder="De qué trata y para quién es…" oninput="setS('desc',this.value)">${esc(s.desc)}</textarea></div>
