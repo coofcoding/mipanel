@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Mi Panel</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22hsl(263,83%,58%)%22/%3E%3Cstop offset=%22.62%22 stop-color=%22hsl(292,83%,58%)%22/%3E%3Cstop offset=%221%22 stop-color=%22hsl(330,83%,58%)%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2219%22 fill=%22url(%23g)%22/%3E%3Cpath transform=%22translate(16 16) scale(1.33)%22 d=%22M13 2 4 14h7l-1 8 9-12h-7z%22 fill=%22%23fff%22/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -347,6 +348,7 @@ body.hasbg .kvh{width:auto}
 .ckls{position:absolute;inset:0;pointer-events:none}.ckls.an{animation:ckin .3s cubic-bezier(.22,.61,.36,1)}@keyframes ckin{from{opacity:.2;transform:scale(.88)}}
 .ckl{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;display:grid;place-items:center;font-size:13.5px;font-weight:600;color:var(--ink);z-index:2;transition:color .2s}.ckl.on{color:#fff}
 body.hasbg #app.in{animation:pin2 .4s cubic-bezier(.22,.61,.36,1)}@keyframes pin2{from{transform:translateY(12px)}}
+.chk{padding:0;display:flex;align-items:center;justify-content:center}
 body.locked .shell,body.locked .toast{display:none}
 body:not(.locked) .lg{display:none}
 .lg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(246,244,252,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -572,14 +574,18 @@ function showExp(txt){let o=document.getElementById('xo');if(o)o.remove();o=docu
   document.getElementById('xx').onclick=()=>o.remove();
   document.getElementById('xb').onclick=async()=>{t.select();try{await navigator.clipboard.writeText(txt);toast('Datos copiados')}catch(e){toast('Presiona Ctrl+C para copiar')}}}
 
-const PR={Alta:0,Media:1,Baja:2};
+const PR={Alta:0,Media:1,Baja:2},PC={'Alta':'#e11d48','Media':'#f59e0b','Baja':'#10b981'};
+const remT=t=>{const m=Math.max(1,Math.ceil((864e5-(Date.now()-(t.doneAt||Date.now())))/6e4));return m>=60?Math.ceil(m/60)+' h':m+' min'};
+function purgeTasks(quiet){const now=Date.now();let ch=false;S.tasks.forEach(t=>{if(t.done&&!t.doneAt){t.doneAt=now;ch=true}});
+  const n=S.tasks.length;S.tasks=S.tasks.filter(t=>!(t.done&&now-t.doneAt>=864e5));
+  if(ch||S.tasks.length!=n){save();if(!quiet&&(tab=='tareas'||tab=='sesion')&&!document.activeElement.matches('input,textarea'))render()}}
 function pTareas(){const L=S.tasks.filter(t=>filt=='all'||(filt=='done')==t.done).sort((a,b)=>a.done-b.done||PR[a.p]-PR[b.p]||a.id-b.id);
   const f=(k,l)=>`<button class="${filt==k?'on':''}" onclick="filt='${k}';render()">${l}</button>`;
-  return head('Tareas',S.tasks.filter(t=>!t.done).length+' pendientes')+`<div class="card" style="max-width:800px"><div class="row" style="flex-wrap:nowrap;margin-bottom:16px"><input id="tn" name="task" aria-label="Nueva tarea" autocomplete="off" placeholder="Nueva tarea…" onkeydown="if(event.key=='Enter')addT()"><div style="width:130px;flex:none">${dd('tp',TP,['Media','Alta','Baja'],'setTP')}</div><button class="btn sm" style="flex:none" onclick="addT()">${I('plus')}Agregar</button></div>
+  return head('Tareas',S.tasks.filter(t=>!t.done).length+' pendientes')+`<div class="card" style="max-width:800px"><div class="row" style="flex-wrap:nowrap;margin-bottom:16px"><input id="tn" name="task" aria-label="Nueva tarea" autocomplete="off" placeholder="Nueva tarea…" onkeydown="if(event.key=='Enter')addT()"><div style="width:130px;flex:none">${cdd('tp',TP,['Alta','Media','Baja'],'setTP',c=>PC[c])}</div><button class="btn sm" style="flex:none" onclick="addT()">${I('plus')}Agregar</button></div>
   <div class="seg">${f('all','Todas')}${f('pend','Pendientes')}${f('done','Hechas')}</div><div style="margin-top:6px">
-  ${L.length?L.map(t=>`<div class="item ${t.done?'done':''}"><button class="chk ${t.done?'on':''}" aria-label="${t.done?'Marcar como pendiente':'Marcar como hecha'}" onclick="tg(${t.id})">${t.done?I('check'):''}</button><div class="g"><div class="tx">${esc(t.t)}</div></div><span class="tg">${t.p}</span>${t.done?'':`<button class="ib" aria-label="Empezar sesión con esta tarea" onclick="useT(${t.id})">${I('play','f')}</button>`}<button class="ib d" aria-label="Eliminar tarea" onclick="S.tasks=S.tasks.filter(z=>z.id!=${t.id});save();render()">${I('trash')}</button></div>`).join(''):'<div class="empty">No hay tareas aquí. Escribe una arriba para empezar.</div>'}</div></div>`}
+  ${L.length?L.map(t=>`<div class="item ${t.done?'done':''}"><button class="chk ${t.done?'on':''}" aria-label="${t.done?'Marcar como pendiente':'Marcar como hecha'}" onclick="tg(${t.id})">${t.done?I('check'):''}</button><div class="g"><div class="tx">${esc(t.t)}</div>${t.done?`<small>Se elimina en ${remT(t)}</small>`:''}</div><span class="tg fmt" style="--fc:${PC[t.p]||'#94a3b8'}">${t.p}</span>${t.done?'':`<button class="ib" aria-label="Empezar sesión con esta tarea" onclick="useT(${t.id})">${I('play','f')}</button>`}<button class="ib d" aria-label="Eliminar tarea" onclick="S.tasks=S.tasks.filter(z=>z.id!=${t.id});save();render()">${I('trash')}</button></div>`).join(''):'<div class="empty">No hay tareas aquí. Escribe una arriba para empezar.</div>'}</div></div>`}
 function addT(){const v=$('#tn').value.trim();if(!v)return;S.tasks.push({id:Date.now(),t:v,p:TP,done:false});save();render();$('#tn').focus()}
-function tg(id){const t=S.tasks.find(z=>z.id==id);t.done=!t.done;save();render()}
+function tg(id){const t=S.tasks.find(z=>z.id==id);t.done=!t.done;t.doneAt=t.done?Date.now():0;save();render()}
 function useT(id){S.draft.label=S.tasks.find(z=>z.id==id).t;save();go('sesion')}
 
 /* ---- selectores propios ---- */
@@ -819,7 +825,11 @@ const cnt=k=>{const w=Math.max(300,CHW)-56;return k=='day'?Math.min(62,Math.max(
 function chartFit(){const c=$('#ch');if(!c)return;const w=Math.round(c.clientWidth);if(w>250&&w!=CHW){CHW=w;c.innerHTML=chartSvg(c.dataset.i?1:0)}}
 addEventListener('resize',()=>{if(tab=='stats'||tab=='ingresos')chartFit()});
 const ACCP=[['Violeta','#7c3aed'],['Índigo','#4f46e5'],['Azul','#2563eb'],['Celeste','#0284c7'],['Turquesa','#0d9488'],['Verde','#16a34a'],['Lima','#65a30d'],['Ámbar','#d97706'],['Naranja','#ea580c'],['Rojo','#e11d48'],['Rosa','#db2777'],['Fucsia','#c026d3']];
-function applyAccent(hex){const {h,s,l}=x2h(hex||'#7c3aed'),r=document.documentElement.style;r.setProperty('--ah',h);r.setProperty('--as',Math.max(35,s)+'%');r.setProperty('--al',Math.min(60,Math.max(38,l))+'%')}
+function setFav(h,s,l){const c=k=>`hsl(${(h+k)%360},${s}%,${l}%)`,svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c(0)}"/><stop offset=".62" stop-color="${c(29)}"/><stop offset="1" stop-color="${c(67)}"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#g)"/><path transform="translate(16 16) scale(1.33)" d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#fff"/></svg>`,u='data:image/svg+xml,'+encodeURIComponent(svg),n=(setFav.n=(setFav.n||0)+1);
+  const put=(t,href)=>{const k=document.createElement('link');k.rel='icon';k.type=t;k.href=href;document.querySelectorAll('link[rel=icon]').forEach(x=>x.remove());document.head.appendChild(k)};
+  put('image/svg+xml',u);
+  try{const im=new Image();im.onload=()=>{if(n!=setFav.n)return;try{const cv=document.createElement('canvas');cv.width=cv.height=64;cv.getContext('2d').drawImage(im,0,0,64,64);put('image/png',cv.toDataURL('image/png'))}catch(e){}};im.src=u}catch(e){}}
+function applyAccent(hex){const {h,s,l}=x2h(hex||'#7c3aed'),r=document.documentElement.style;r.setProperty('--ah',h);r.setProperty('--as',Math.max(35,s)+'%');r.setProperty('--al',Math.min(60,Math.max(38,l))+'%');setFav(h,Math.max(35,s),Math.min(60,Math.max(38,l)))}
 function accMark(){const c=(S.accent||'#7c3aed').toLowerCase();document.querySelectorAll('.apre button').forEach(b=>b.classList.toggle('on',b.dataset.c==c))}
 function setAcc(hex){cpApply('ac',hex);if(CPS.ac&&$('#w-ac')){CPS.ac=x2h(hex);cpUpd('ac',0)}}
 function impFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
@@ -977,7 +987,7 @@ document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.c
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)&&h!=tab)go(h)});
 document.addEventListener('visibilitychange',tick);
 {const h=location.hash.slice(1);if(TABS.includes(h))tab=h}
-applyAccent(S.accent);applyBg();render();tick();setInterval(tick,500);
+applyAccent(S.accent);applyBg();purgeTasks(true);render();tick();setInterval(tick,500);setInterval(purgeTasks,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)purgeTasks()});
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
